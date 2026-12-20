@@ -103,6 +103,7 @@ TEKST_KOLOMMEN = {
 	"LBO_Stress_Convenanten",
 	"Debt_Capacity_Bindend",
 	"Debt_Capacity_Status",
+	"Covenant_Buffer_Bindend",
 	"ATP_Status",
 	"ATP_AI_Status",
 	"Red_Flags",
