@@ -1609,7 +1609,7 @@ class Bouwer:
 		score = rij.get("Score")
 		score = None if score is None or pd.isna(score) else round(float(score), 1)
 		self._paar(ws, nr, labels.SUMMARY_SCORE, score if score is not None else "-", "0.0", vet=True)
-		self._paar(ws, nr, labels.SUMMARY_ROBUSTNESS, (rij.get("Robuustheid_Pct") or 0) / 100, stijl.FMT_PCT, kolom=5, waarde_kolom=8)
+		self._paar(ws, nr, labels.SUMMARY_COVENANT_BUFFER, (rij.get("Covenant_Buffer_Pct") or 0) / 100, stijl.FMT_PCT, kolom=5, waarde_kolom=8)
 		nr += 1
 		self._paar(ws, nr, labels.COLUMN_LABELS["Dealtype"], rij.get("Dealtype", "-"), "@")
 		self._paar(ws, nr, labels.COLUMN_LABELS["Analyst_Case"], rij.get("Analyst_Case", "-"), "@", kolom=5, waarde_kolom=8)

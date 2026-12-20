@@ -34,7 +34,10 @@ def test_demo_writes_both_workbooks_without_ai(demo_run):
 	wb = openpyxl.load_workbook(fiche)
 	assert wb.sheetnames[0] == labels.TAB_SUMMARY and labels.TAB_SENSITIVITIES in wb.sheetnames
 	samenvatting = [cel.value for regel in wb[labels.TAB_SUMMARY].iter_rows() for cel in regel if isinstance(cel.value, str)]
-	assert any(waarde.startswith(labels.STATUS_POSSIBLE) for waarde in samenvatting)
+	# The demo stays POSSIBLE under the covenant buffer (audit A1-A3, 20 Dec 2026): at market leverage (senior 3.40x,
+	# TLA/TLB) it absorbs only a ~3% lasting EBITDA decline before DSCR Y1 breaks, against 25% for STRONG
+	status = next(waarde for waarde in samenvatting if waarde.startswith(labels.STATUS_POSSIBLE))
+	assert "covenant buffer 3% (DSCR Y1)" in status
 	assert any("Primary" == waarde for waarde in samenvatting)
 	assert any(waarde.startswith("• Revenue grew") for waarde in samenvatting)  # the illustrative thesis
 	assert openpyxl.load_workbook(overzicht).worksheets[0].title == labels.TAB_RANKING

@@ -25,7 +25,8 @@ def rij(**wijzig):
 		"Debt_Capacity_Multiple": 2.5,
 		"ATP_Max_Equity_Price": 8_000_000.0,
 		"Score": 80.0,
-		"Robuustheid_Pct": 70.0,
+		"Covenant_Buffer_Pct": 30.0,
+		"Covenant_Buffer_Bindend": "DSCR Y2",
 		"Aantal_Hoge_Vlaggen": 0,
 		"Dealtype": labels.DEAL_PRIMARY,
 		"Score_Componenten": componenten(80.0),
@@ -73,12 +74,31 @@ def test_6_no_equity_for_the_seller():
 		({"Dealtype": labels.DEAL_CARVE_OUT}, "Carve-out deal"),
 		({"Dealtype": labels.DEAL_SECONDARY}, "Secondary deal"),
 		({"Aantal_Hoge_Vlaggen": 1}, "1 high red flag"),
-		({"Robuustheid_Pct": 50.0}, "robustness 50%"),
+		({"Covenant_Buffer_Pct": 10.0, "Covenant_Buffer_Bindend": "DSCR Y1"}, "covenant buffer 10% (DSCR Y1)"),
 	],
 )
 def test_7_strong_score_but_a_blocker_gives_possible_with_the_reason(wijzig, reden):
 	status = bepaal_status(rij(**wijzig))
 	assert status.startswith(labels.STATUS_POSSIBLE) and reden in status
+
+
+def test_strong_at_exactly_the_buffer_threshold():
+	assert bepaal_status(rij(Covenant_Buffer_Pct=float(config.BUFFER_STERK_PCT))) == labels.STATUS_STRONG
+	assert bepaal_status(rij(Covenant_Buffer_Pct=config.BUFFER_STERK_PCT - 0.1)).startswith(labels.STATUS_POSSIBLE)
+
+
+def test_price_is_no_condition_for_strong():
+	"""The price only counts in the score (Price Headroom): a negative headroom does not block STRONG by itself."""
+	assert bepaal_status(rij(ATP_Headroom_Pct=-25.0)) == labels.STATUS_STRONG
+
+
+def test_a_low_buffer_is_named_whatever_the_score():
+	status = bepaal_status(rij(Score=60.0, Covenant_Buffer_Pct=5.0, Covenant_Buffer_Bindend="Leverage Y1", Score_Componenten=componenten(60.0)))
+	assert status.startswith(labels.STATUS_POSSIBLE) and "covenant buffer 5% (Leverage Y1)" in status
+	weak = bepaal_status(rij(Score=40.0, Covenant_Buffer_Pct=0.0, Covenant_Buffer_Bindend="DSCR Y1", Score_Componenten=componenten(40.0)))
+	assert weak.startswith(labels.STATUS_WEAK) and "covenant buffer 0% (DSCR Y1)" in weak
+	# a buffer above the threshold is no reason
+	assert "covenant buffer" not in bepaal_status(rij(Score=60.0, Score_Componenten=componenten(60.0)))
 
 
 def test_8_possible_names_the_two_weakest_components():

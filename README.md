@@ -30,7 +30,7 @@ flowchart LR
     C --> D
     D --> E["Screening case<br/>rule-based + fixed stress"]
     E --> F["Debt capacity<br/>and ability-to-pay"]
-    F --> G["Scorecard 0-100,<br/>robustness grid,<br/>verdict"]
+    F --> G["Scorecard 0-100,<br/>covenant buffer,<br/>verdict"]
     G --> H["Excel: ranking +<br/>one live model<br/>per company"]
 ```
 
@@ -53,9 +53,13 @@ flowchart LR
      every year, keeps minimum cash and repays the RCF (found by bisection).
    - **Ability-to-pay:** the highest entry multiple at which the sponsor still earns a 20% IRR.
    - **Scorecard (0-100)** on debt capacity, price headroom, cash flow quality, trend, scale and
-     margin, governance and data quality, each with a reason; plus an 18-run **robustness grid**.
+     margin, governance and data quality, each with a reason.
+   - **Covenant buffer:** at the market financing for the company's size, the largest lasting EBITDA
+     decline (the same % in years 1-5) at which every covenant still holds, with the first test that
+     breaks. A credit measure: the price only counts in the score (price headroom).
    - **Verdict:** STRONG / POSSIBLE / WEAK candidate, NO-GO (with the reason), REVIEW or
-     INSUFFICIENT DATA.
+     INSUFFICIENT DATA. STRONG means: score of at least 70, a covenant buffer of at least 25%, no high
+     red flag and a primary deal.
 5. **Write Excel.** A ranking of all companies and one live workbook per company. Every forecast cell
    is a formula; an analyst can override any assumption and the whole model, the covenants and the
    value creation bridge follow.
@@ -64,7 +68,7 @@ flowchart LR
 
 | Tab | What it holds |
 |---|---|
-| **Executive Summary** | One A4 page: verdict, score, robustness, deal type, a live check of the active scenario, investment thesis, returns by case, structure, scorecard, top risks, due diligence questions, five-year overview. |
+| **Executive Summary** | One A4 page: verdict, score, covenant buffer, deal type, a live check of the active scenario, investment thesis, returns by case, structure, scorecard, top risks, due diligence questions, five-year overview. |
 | **Inputs & Assumptions** | Every input on one tab: scenario selector, transaction inputs, the EBITDA ledger with approval switches, and per scenario and driver the AI proposal, an override cell and the value used. |
 | **3-Statement Model** | Income statement, balance sheet and cash flow statement, year by year, with integrity checks. |
 | **LBO Analysis** | Equity bridge, sources and uses, debt schedule (interest on opening balances, no circularity), cash flow waterfall, covenants, returns, debt capacity, ability-to-pay and a live value creation bridge. |
@@ -180,7 +184,7 @@ src/normalisaties.py    EBITDA adjustment ledger
 src/assumpties.py       forecast drivers, snapshots and the screening case
 src/lbo_model.py        the LBO model in Python
 src/structurering.py    debt capacity and ability-to-pay
-src/scorecard.py        scorecard and robustness grid
+src/scorecard.py        scorecard and covenant buffer
 src/vlaggen.py          structured red flags
 src/calculations.py     the result table and the verdict
 src/excel_model.py      the formula-driven company workbook

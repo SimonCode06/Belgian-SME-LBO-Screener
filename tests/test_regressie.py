@@ -66,7 +66,8 @@ RIJVELDEN = (
 	"ATP_Status",
 	"ATP_AI_Max_Entry_Multiple",
 	"Score",
-	"Robuustheid_Pct",
+	"Covenant_Buffer_Pct",
+	"Covenant_Buffer_Bindend",
 )
 # Velden per scenario (base, downside, upside)
 SCENARIOVELDEN = (

@@ -55,6 +55,10 @@ def _zwakste_tekst(rij):
     )
 
 
+# Definition of STRONG (audit A1-A3, 20 Dec 2026): "Een bedrijf dat de normale LBO-financiering voor zijn grootte kan
+# dragen met ruimte voor een serieuze tegenvaller, en waarop een fonds zonder grote voorbehouden een bod kan doen."
+# STRONG = score >= config.SCORE_STERK AND covenant buffer >= config.BUFFER_STERK_PCT AND no high red flag AND deal
+# type Primary. The price is no condition for STRONG: it only counts in the score, through Price Headroom.
 def bepaal_status(rij):
     """The label, in this order. Only the filing and the screening case decide: never the AI case."""
     if rij["Check_Data"] != labels.CHECK_OK:
@@ -74,9 +78,9 @@ def bepaal_status(rij):
     if not rij["ATP_Max_Equity_Price"] > 0:
         return labels.STATUS_NO_GO_EQUITY
 
-    score, robuust, hoog = rij["Score"], rij["Robuustheid_Pct"], rij["Aantal_Hoge_Vlaggen"]
+    score, buffer, hoog = rij["Score"], rij["Covenant_Buffer_Pct"], rij["Aantal_Hoge_Vlaggen"]
     primary = rij["Dealtype"] == labels.DEAL_PRIMARY
-    if score >= config.SCORE_STERK and robuust >= config.ROBUUST_STERK_PCT and not hoog and primary:
+    if score >= config.SCORE_STERK and buffer >= config.BUFFER_STERK_PCT and not hoog and primary:
         return labels.STATUS_STRONG
     # What keeps the company from STRONG, then the two weakest components
     redenen = []
@@ -84,8 +88,8 @@ def bepaal_status(rij):
         redenen.append(labels.REASON_DEAL_TYPE.format(deal=rij["Dealtype"]))
     if hoog:
         redenen.append(labels.REASON_HIGH_FLAGS.format(count=hoog))
-    if score >= config.SCORE_STERK and robuust < config.ROBUUST_STERK_PCT:
-        redenen.append(labels.REASON_ROBUSTNESS.format(pct=robuust))
+    if buffer < config.BUFFER_STERK_PCT:  # whatever the score
+        redenen.append(labels.REASON_COVENANT_BUFFER.format(pct=buffer, binding=rij["Covenant_Buffer_Bindend"] or "-"))
     redenen.append(_zwakste_tekst(rij))
     if score >= config.SCORE_MOGELIJK:
         return _met_reden(labels.STATUS_POSSIBLE, [labels.REASON_SCORE.format(score=score), *redenen])
@@ -386,7 +390,7 @@ def bouw_dataframe(resultaten):
     df["Aantal_Hoge_Vlaggen"] = [vlaggen.tel(lijst, "hoog") for lijst in df["Red_Flag_Lijst"]]
     df["Aantal_Middel_Vlaggen"] = [vlaggen.tel(lijst, "middel") for lijst in df["Red_Flag_Lijst"]]
 
-    # Phase 5.3-5.4: scorecard and robustness grid, on the screening case only
+    # Phase 5.3-5.4: scorecard and covenant buffer, on the screening case only
     score = pd.DataFrame([scorecard.analyseer(r) for _, r in df.iterrows()], index=df.index)
     df = pd.concat([df, score], axis=1)
 
@@ -584,8 +588,8 @@ def bouw_dataframe(resultaten):
         "Score",
         "Score_Toelichting",
         "Score_Componenten",
-        "Robuustheid_Pct",
-        "Robuustheid_Runs",
+        "Covenant_Buffer_Pct",
+        "Covenant_Buffer_Bindend",
         "Hist_Cash_Conversion_Pct",
         "Hist_Marge_Schommeling_pp",
         "Kwalitatief_LBO_Oordeel",

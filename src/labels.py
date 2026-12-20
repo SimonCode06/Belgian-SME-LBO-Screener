@@ -25,7 +25,7 @@ STATUS_WITH_REASON = "{status} ({reason})"
 REASON_WEAKEST = "weakest: {components}"
 REASON_DEAL_TYPE = "{deal} deal"
 REASON_HIGH_FLAGS = "{count} high red flag(s)"
-REASON_ROBUSTNESS = "robustness {pct:.0f}%"
+REASON_COVENANT_BUFFER = "covenant buffer {pct:.0f}% ({binding})"
 REASON_SCORE = "score {score:.0f}"
 ANALYST_CASE = "Analyst case ({source}): covenants {covenants}, IRR {irr}"
 
@@ -307,6 +307,7 @@ BINDING_EBITDA = "EBITDA negative Y{year}"
 BINDING_RCF = "RCF at Exit"
 BINDING_CAP = "Upper bound of the search reached"
 BINDING_NONE = "-"
+BINDING_BUFFER_CAP = "No breach up to a {pct:.0f}% decline"
 ATP_OK = "OK"
 ATP_NOT_ACHIEVABLE = "Not achievable at target IRR"
 ATP_CAP = "Above the search range"
@@ -353,7 +354,7 @@ TAB_RANKING = "Ranking"
 TITLE_RANKING = "LBO SCREENING RANKING"
 RANKING_NOTE = "Ranked by assessment, then by screening score (filing and screening case). IRR AI Base is information only. Filter and sort with the arrows."
 RANKING_HEADERS = {
-	"rank": "#", "company": "Company", "status": "Assessment", "score": "Score", "robustness": "Robustness", "deal": "Deal Type",
+	"rank": "#", "company": "Company", "status": "Assessment", "score": "Score", "buffer": "Covenant Buffer", "deal": "Deal Type",
 	"ebitda": "Adj. EBITDA", "margin": "EBITDA Margin", "entry": "Entry Multiple", "dc": "Debt Capacity",
 	"atp": "Max Entry @ Target IRR", "headroom": "Price Headroom", "irr_screening": "IRR Screening Base",
 	"irr_ai": "IRR AI Base", "flag": "Most Severe Flag",
@@ -464,7 +465,7 @@ ACTIVE_ERROR = "MODEL ERROR"
 ACTIVE_NOTE = "Active scenario incl. overrides: covenants met, IRR at or above target, RCF repaid at exit. Does not change the verdict."
 OVERRIDES_COUNT = "Overrides in Use (Cells)"
 SUMMARY_SCORE = "Screening Score (0-100)"
-SUMMARY_ROBUSTNESS = "Robustness (Grid Runs Passing)"
+SUMMARY_COVENANT_BUFFER = "Covenant Buffer (Market Leverage)"  # short: the label cell is three columns wide
 SUMMARY_THESIS = "Investment Thesis"
 SECTION_RETURNS = "RETURNS AND CREDIT: SCREENING CASE VS ANALYST CASE"
 COLUMN_ACTIVE = "Active (Live)"
@@ -957,7 +958,8 @@ COLUMN_LABELS = {
 	"Score": "Screening Score (0-100)",
 	"Analyst_Case": "Analyst Case (AI, Information)",
 	"Score_Toelichting": "Score: Components and Reasons",
-	"Robuustheid_Pct": "Robustness (Share of 18 Runs Passing)",
+	"Covenant_Buffer_Pct": "Covenant Buffer (EBITDA Decline at Market Leverage)",
+	"Covenant_Buffer_Bindend": "Covenant Buffer: First Breach",
 	"Hist_Cash_Conversion_Pct": "Cash Conversion (Historical Average)",
 	"Hist_Marge_Schommeling_pp": "EBITDA Margin Swing (Historical, pp)",
 	"Dealtype_Toelichting": "Deal Type: Note",

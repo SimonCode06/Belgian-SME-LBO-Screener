@@ -1,16 +1,19 @@
-"""The scorecard (0-100) and the robustness grid behind the assessment.
+"""The scorecard (0-100) and the covenant buffer behind the assessment.
 
-Six components, each scored linearly between a 0-threshold and a 100-threshold from config, with
+Seven components, each scored linearly between a 0-threshold and a 100-threshold from config, with
 weights from config. Every component carries its reason, so the label can be explained. All inputs
 come from the filing and the screening case: a new AI snapshot cannot change the score.
 
-Robustness: 18 runs of the screening case (entry EBITDA x entry multiple x senior debt). A run passes
-when Screening Stress meets the bank tests and Screening Base earns the target IRR.
+Covenant buffer: a credit measure, not a price test. At the market financing for the company's size
+(entry = exit and senior from the multiple table), the largest lasting EBITDA decline versus Screening
+Base (the same % in years 1-5) at which every covenant holds every year. The price only counts in the
+score, through Price Headroom.
 """
 import math
+from dataclasses import replace
 
 from . import assumpties, citaten, config, labels, structurering
-from .lbo_model import Structuur, bereken_lbo, kies_multiples
+from .lbo_model import bereken_lbo, standaard_structuur
 
 
 def _getal(waarde):
@@ -120,55 +123,74 @@ def toelichting(lijst):
 	return "; ".join(f"{c['label']} {c['score']:.0f}/100 ({c['reden']})" for c in lijst)
 
 
-def _variant(rij, deel):
-	"""The company earning (1 + deel) x the forecast EBITDA, while price and debt stay sized on the reported EBITDA.
-
-	That is the quality-of-earnings risk: the buyer pays for EBITDA that turns out 10% lower (or higher).
-	"""
-	if not deel:
-		return rij
+def _met_daling(rij, daling_pct):
+	"""The row with Screening Base EBITDA (1 - daling_pct / 100) x as high in every year; price and debt stay sized on the reported EBITDA."""
 	nieuw = dict(rij)
-	omzet, personeel = float(rij["Omzet_of_Brutomarge"]), float(rij["Personeelskosten"])
 	nieuw["LBO_Assumpties"] = {
 		**rij["LBO_Assumpties"],
-		**{
-			scenario: assumpties.verschuif_ebitda(rij["LBO_Assumpties"][scenario], omzet, personeel, deel)
-			for scenario in assumpties.SCREENING_SCENARIOS
-		},
+		"screening_base": assumpties.verschuif_ebitda(
+			rij["LBO_Assumpties"]["screening_base"],
+			float(rij["Omzet_of_Brutomarge"]),
+			float(rij["Personeelskosten"]),
+			-daling_pct / 100,
+		),
 	}
 	return nieuw
 
 
-def robuustheid(rij):
-	"""(share of the 18 runs that pass, the runs). Without debt capacity: 0."""
+def covenant_buffer(rij, senior_multiple=None):
+	"""{pct, bindend}: the largest lasting EBITDA decline (%) that Screening Base absorbs at market leverage.
+
+	Every covenant met every year, cash never below the minimum and the RCF repaid at exit
+	(structurering.haalt_covenants, the same tests as the debt capacity). Bisection from 0% to
+	config.BUFFER_MAX_PCT to config.BUFFER_PRECISIE_PP. bindend: the first test that breaks just
+	above the buffer, as 'DSCR Y2'. senior_multiple: another senior multiple than the market (tests).
+	Without debt capacity or EBITDA: 0 and no binding test.
+	"""
+	leeg = {"pct": 0.0, "bindend": ""}
 	capaciteit = _getal(rij.get("Debt_Capacity_Multiple"))
 	ebitda = _getal(rij.get("Genormaliseerde_EBITDA"))
-	if math.isnan(capaciteit) or math.isnan(ebitda) or ebitda <= 0:
-		return 0.0, []
-	instap, _ = kies_multiples(ebitda)
-	runs = []
-	for deel in config.ROBUUST_EBITDA:
-		variant = _variant(rij, deel)
-		for verschil in config.ROBUUST_MULTIPLE:
-			entry = instap + verschil
-			for korting in config.ROBUUST_SENIOR_KORTING:
-				senior = min(max(0.0, capaciteit - korting), structurering.max_senior_voor_equity(entry, config.LBO_VENDOR_LOAN_PCT_EV))
-				structuur = Structuur(entry, instap, senior, config.LBO_VENDOR_LOAN_PCT_EV)
-				stress = bereken_lbo(variant, "screening_stress", structuur)
-				base = bereken_lbo(variant, "screening_base", structuur)
-				irr = _getal(base["LBO_IRR_Exact_Pct"])
-				geslaagd = structurering.haalt_covenants(stress) and not math.isnan(irr) and irr >= config.LBO_MIN_IRR_PCT
-				runs.append({"ebitda": deel, "multiple": entry, "senior": senior, "irr": irr, "geslaagd": geslaagd})
-	return sum(run["geslaagd"] for run in runs) / len(runs), runs
+	if math.isnan(capaciteit) or math.isnan(ebitda) or ebitda <= 0 or "screening_base" not in rij["LBO_Assumpties"]:
+		return leeg
+	markt = standaard_structuur(ebitda)
+	senior = markt.senior_multiple if senior_multiple is None else senior_multiple
+	structuur = replace(
+		markt, senior_multiple=min(senior, structurering.max_senior_voor_equity(markt.entry_multiple, markt.vendor_pct))
+	)
+	minimum_cash = _getal(rij.get("Minimum_Operationele_Cash"))
+
+	def toets(daling_pct):
+		model = bereken_lbo(_met_daling(rij, daling_pct), "screening_base", structuur)
+		return structurering.haalt_covenants(model), model
+
+	ok, model = toets(0.0)
+	if math.isnan(_getal(model["LBO_Instap_EV"])):
+		return leeg
+	if not ok:
+		return {"pct": 0.0, "bindend": structurering.eerste_breuk(model, minimum_cash)}
+	ok, model = toets(config.BUFFER_MAX_PCT)
+	if ok:
+		return {"pct": float(config.BUFFER_MAX_PCT), "bindend": labels.BINDING_BUFFER_CAP.format(pct=config.BUFFER_MAX_PCT)}
+	onder, boven, falend = 0.0, float(config.BUFFER_MAX_PCT), model
+	for _ in range(config.LBO_BISECTIE_MAX_ITERATIES):
+		if boven - onder <= config.BUFFER_PRECISIE_PP:
+			break
+		midden = (onder + boven) / 2
+		ok, model = toets(midden)
+		if ok:
+			onder = midden
+		else:
+			boven, falend = midden, model
+	return {"pct": onder, "bindend": structurering.eerste_breuk(falend, minimum_cash)}
 
 
 def analyseer(rij):
 	lijst = componenten(rij)
-	aandeel, runs = robuustheid(rij)
+	buffer = covenant_buffer(rij)
 	return {
 		"Score": totaal(lijst),
 		"Score_Componenten": lijst,
 		"Score_Toelichting": toelichting(lijst),
-		"Robuustheid_Pct": aandeel * 100,
-		"Robuustheid_Runs": runs,
+		"Covenant_Buffer_Pct": buffer["pct"],
+		"Covenant_Buffer_Bindend": buffer["bindend"],
 	}

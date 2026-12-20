@@ -7,6 +7,8 @@
   "Adjusted_Net_Debt": -640000.0,
   "Check_Data": "OK",
   "Citaten": [],
+  "Covenant_Buffer_Bindend": "DSCR Y1",
+  "Covenant_Buffer_Pct": 13.125,
   "Data_Volledigheid": "Complete",
   "Dealtype": "Unknown",
   "Debt_Capacity_Bindend": "DSCR Y1",
@@ -24,10 +26,9 @@
   "LBO_RCF_Piek": 0.0,
   "LBO_Senior_Schuld": 3879999.9999999995,
   "LBO_Sponsor_Equity_Instap": 3527200.0,
-  "LBO_Status": "POSSIBLE CANDIDATE (score 73; Unknown deal; weakest: Scale & Margin 30, Debt Capacity 69)",
+  "LBO_Status": "POSSIBLE CANDIDATE (score 73; Unknown deal; covenant buffer 13% (DSCR Y1); weakest: Scale & Margin 30, Debt Capacity 69)",
   "Minimum_Operationele_Cash": 260000.0,
   "Net_Debt": -900000.0,
-  "Robuustheid_Pct": 66.66666666666666,
   "Scenarios": {
     "base": {
       "Indicatieve_IRR_Pct": 26.6,

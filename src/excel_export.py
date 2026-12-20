@@ -49,7 +49,8 @@ OVERZICHT_KOLOMMEN = [
 	("Schema_Type", labels.GROUP_IDENTIFICATION, 12),
 	("LBO_Status", labels.GROUP_IDENTIFICATION, 36),
 	("Score", labels.GROUP_IDENTIFICATION, 9),
-	("Robuustheid_Pct", labels.GROUP_IDENTIFICATION, 10),
+	("Covenant_Buffer_Pct", labels.GROUP_IDENTIFICATION, 10),
+	("Covenant_Buffer_Bindend", labels.GROUP_IDENTIFICATION, 14),
 	("Analyst_Case", labels.GROUP_IDENTIFICATION, 30),
 	("Data_Volledigheid", labels.GROUP_IDENTIFICATION, 34),
 	("Dealtype", labels.GROUP_IDENTIFICATION, 12),
@@ -141,7 +142,7 @@ PCT_KOLOMMEN = {
 	"ATP_IRR_Pct",
 	"Senior_Aflossing_Pct",
 	"Senior_Rente_Pct",
-	"Robuustheid_Pct",
+	"Covenant_Buffer_Pct",
 	"Hist_Cash_Conversion_Pct",
 	"ATP_Headroom_Pct",
 	"ATP_AI_Headroom_Pct",
@@ -172,7 +173,7 @@ MULT_KOLOMMEN = {
 GEEN_BEDRAG_KOLOMMEN = {"Boekjaar", "Boekjaar_Begin", "Boekjaar_Einde", "LBO_Closing_Datum", "Ondernemingsnummer"}
 OBJECT_KOLOMMEN = [
 	"LBO_Jaren", "LBO_Integriteit", "LBO_Scenarios", "LBO_Assumpties", "LBO_Assumptie_Vlaggen", "LBO_Driver_Pack",
-	"AI_Normalisaties", "LBO_Adjustments", "AI_Red_Flags", "Red_Flag_Lijst", "Score_Componenten", "Robuustheid_Runs", "AI_Eigendom", "AI_Buitenbalans", "AI_Investment_Thesis", "AI_DD_Vragen",
+	"AI_Normalisaties", "LBO_Adjustments", "AI_Red_Flags", "Red_Flag_Lijst", "Score_Componenten", "AI_Eigendom", "AI_Buitenbalans", "AI_Investment_Thesis", "AI_DD_Vragen",
 ]
 
 
@@ -301,7 +302,7 @@ def _ranking_regels(df):
 			"status": status.split(" (")[0],
 			"status_full": status,
 			"score": _getal(rij, "Score"),
-			"robustness": _getal(rij, "Robuustheid_Pct", 100),
+			"buffer": _getal(rij, "Covenant_Buffer_Pct", 100),
 			"deal": rij.get("Dealtype") or "-",
 			"ebitda": _getal(rij, "Genormaliseerde_EBITDA"),
 			"margin": _getal(rij, "Driver_EBITDA_Marge_Pct", 100),
@@ -328,7 +329,7 @@ def _rang(status):
 
 
 RANKING_KOLOMMEN = [
-	("rank", "0", 6), ("company", None, 28), ("status", None, 22), ("score", "0.0", 9), ("robustness", stijl.FMT_PCT, 11),
+	("rank", "0", 6), ("company", None, 28), ("status", None, 22), ("score", "0.0", 9), ("buffer", stijl.FMT_PCT, 11),
 	("deal", None, 11), ("ebitda", stijl.FMT_BEDRAG, 12), ("margin", stijl.FMT_PCT, 10), ("entry", stijl.FMT_MULT, 9),
 	("dc", stijl.FMT_MULT, 10), ("atp", stijl.FMT_MULT, 10), ("headroom", stijl.FMT_PCT, 10),
 	("irr_screening", stijl.FMT_PCT, 11), ("irr_ai", stijl.FMT_PCT, 11), ("flag", None, 70),

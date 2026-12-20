@@ -78,18 +78,22 @@ SCORE_DATA_VOLLEDIG = 80                # 'Complete' zonder geverifieerde citate
 SCORE_DATA_GEEN_CITATEN = 90            # 'Complete' zonder AI-tekst om te controleren
 
 # Het oordeel (calculations.bepaal_status). De AI-case bepaalt het label nooit.
+# Definitie van STRONG (audit A1-A3, 20 dec 2026): "Een bedrijf dat de normale LBO-financiering voor zijn grootte
+# kan dragen met ruimte voor een serieuze tegenvaller, en waarop een fonds zonder grote voorbehouden een bod kan doen."
+# STRONG = score >= SCORE_STERK EN covenant-buffer >= BUFFER_STERK_PCT EN geen hoge red flag EN deal type Primary.
+# De prijs is geen voorwaarde voor STRONG: ze telt alleen mee in de score, via Price Headroom.
 LBO_MIN_DEBT_CAPACITY = 1.0      # Minder schuldcapaciteit (x EBITDA, Screening Stress): NO-GO
-SCORE_STERK = 70                 # STRONG: score vanaf deze waarde, robuustheid vanaf ROBUUST_STERK_PCT,
-ROBUUST_STERK_PCT = 60           # geen hoge red flag en een primary deal (geen carve-out of secondary)
+SCORE_STERK = 70                 # STRONG: score vanaf deze waarde (zie de definitie hierboven)
 SCORE_MOGELIJK = 50              # POSSIBLE vanaf deze score; daaronder WEAK
 
-# Robuustheid: 18 doorrekeningen op de screening case. Slaagt als Screening Stress de covenants haalt en
-# Screening Base de doel-IRR. Forecast-EBITDA -10% / 0 / +10% bij een prijs en schuld op de gerapporteerde
-# EBITDA (quality-of-earnings-risico), instapmultiple -0,5x / 0 /
-# +0,5x tegenover de tabel (exit blijft de tabel), senior = schuldcapaciteit of capaciteit - 0,5x.
-ROBUUST_EBITDA = (-0.10, 0.0, 0.10)
-ROBUUST_MULTIPLE = (-0.5, 0.0, 0.5)
-ROBUUST_SENIOR_KORTING = (0.0, 0.5)
+# Covenant-buffer (scorecard.covenant_buffer): de grootste blijvende EBITDA-daling (dezelfde % in jaar 1 t/m 5)
+# tegenover Screening Base waarbij elk jaar alle covenants gehaald worden, de cash nooit onder het minimum zakt en
+# de RCF bij exit afgelost is. Gemeten bij de marktstructuur voor de grootte (LBO_MULTIPLE_ANKERS: instap = exit,
+# senior uit de tabel, begrensd door de minimale sponsor equity), NIET bij de debt capacity: die overleeft per
+# definitie de stress, zodat elk bedrijf daar ongeveer dezelfde buffer zou hebben.
+BUFFER_STERK_PCT = 25            # STRONG vanaf deze buffer. Voorlopig: herijken in A6
+BUFFER_MAX_PCT = 60              # Bovengrens van de zoektocht; haalt het bedrijf ook deze daling: ">= 60%"
+BUFFER_PRECISIE_PP = 1.0         # Precisie van de bisectie, in procentpunt
 
 # Financiering
 LBO_SENIOR_RENTE = 0.065         # Standaardrente senior (de marktband hieronder bepaalt de rente per deal)
@@ -413,8 +417,9 @@ Fields:
 Instructions:
 - LBO_Status is the conclusion of the model. It follows from a scorecard on the
   rule-based screening case (Score_Toelichting), the debt capacity under the standard
-  stress, the robustness grid and the deal type; the AI case never decides it. Explain
-  it: do not contradict it and do not replace it with a conclusion of your own.
+  stress, the covenant buffer at market leverage and the deal type; the AI case never
+  decides it. Explain it: do not contradict it and do not replace it with a conclusion
+  of your own.
 - Explain the result from the data: cash flow stability, multi-year trend, covenants,
   leverage, use of the RCF and returns. The screening case (rule-based, with a standard
   stress) and the AI case may differ: name the gap when it matters.
@@ -465,7 +470,8 @@ OORDEEL_VELDEN = [
 	"Dealtype",
 	"Score",
 	"Score_Toelichting",
-	"Robuustheid_Pct",
+	"Covenant_Buffer_Pct",
+	"Covenant_Buffer_Bindend",
 	"Debt_Capacity_Multiple",
 	"Debt_Capacity_Bindend",
 	"ATP_Max_Entry_Multiple",

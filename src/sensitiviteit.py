@@ -4,7 +4,7 @@ Two grids, both computed with the Python model (a data table in Excel would need
 iterative recalculation, and LibreOffice does not support it):
 - entry multiple (rows) x exit multiple (columns), at the standard senior debt;
 - forecast EBITDA versus the screening case, -20% to +20% in every year (rows) x senior debt
-  (columns), with price and debt sized on the reported EBITDA (as in the robustness grid).
+  (columns), with price and debt sized on the reported EBITDA (as in the covenant buffer).
 
 Each cell holds the IRR and whether the covenants hold, so the workbook can mark breaches. The
 tables are static: they do not follow overrides in the workbook.
