@@ -12,7 +12,7 @@ naar de equity value voor de verkoper en naar de bediening van de nieuwe schuld.
 """
 import pandas as pd
 
-from . import assumpties, config, labels, normalisaties, scorecard, structurering, vlaggen
+from . import assumpties, config, dealtype, labels, normalisaties, scorecard, structurering, vlaggen
 from .lbo_model import bereken_scenarios, kies_multiples, net_debt, senior_markt
 
 NIET_BESCHIKBAAR = float("nan")  # verschijnt als lege cel in Excel, niet als 0%
@@ -35,14 +35,6 @@ def _pct(teller, noemer):
 def _groei_pct(huidig, vorig):
     """Op basis van abs(vorig), zodat een negatieve basis het teken niet omdraait."""
     return round((huidig - vorig) / abs(vorig) * 100, 2) if vorig != 0 else NIET_BESCHIKBAAR
-
-
-def _dealtype(eigendom):
-    """Primary, Carve-out, Secondary or Unknown, with a short note."""
-    soort = labels.DEAL_TYPES.get((eigendom or {}).get("type"), labels.DEAL_UNKNOWN)
-    moeder = (eigendom or {}).get("moederonderneming") or labels.TEXT_UNKNOWN
-    tekst = labels.DEAL_NOTE[soort].format(parent=moeder, parent_text=f" ({moeder})" if eigendom and eigendom.get("moederonderneming") else "")
-    return soort, tekst
 
 
 def _met_reden(status, redenen):
@@ -381,10 +373,13 @@ def bouw_dataframe(resultaten):
     # Phase 5.1: structured red flags (source, category, severity); the text column is the summary
     if "AI_Red_Flags" not in df:
         df["AI_Red_Flags"] = pd.Series([[] for _ in range(len(df))], index=df.index, dtype=object)
-    # Phase 5.2: deal type from the ownership in the annual report (text pass)
+    # Phase 5.2: deal type from the ownership in the annual report (text pass); an analyst override always wins
     if "AI_Eigendom" not in df:
         df["AI_Eigendom"] = pd.Series([None] * len(df), index=df.index, dtype=object)
-    df["Dealtype"], df["Dealtype_Toelichting"] = zip(*[_dealtype(eigendom) for eigendom in df["AI_Eigendom"]])
+    overrides = list(df["Dealtype_Override"]) if "Dealtype_Override" in df else [None] * len(df)
+    overrides = [o if isinstance(o, dict) else None for o in overrides]
+    df["Dealtype"], df["Dealtype_Toelichting"] = zip(*[dealtype.bepaal(e, o) for e, o in zip(df["AI_Eigendom"], overrides)])
+    df["Dealtype_Override"] = [o["reden"] if o else "" for o in overrides]
     df["Red_Flag_Lijst"] = pd.Series([vlaggen.bouw_vlaggen(r) for _, r in df.iterrows()], index=df.index, dtype=object)
     df["Red_Flags"] = [vlaggen.als_tekst(lijst) for lijst in df["Red_Flag_Lijst"]]
     df["Aantal_Hoge_Vlaggen"] = [vlaggen.tel(lijst, "hoog") for lijst in df["Red_Flag_Lijst"]]
@@ -585,6 +580,7 @@ def bouw_dataframe(resultaten):
         "Eigendom",
         "Dealtype",
         "Dealtype_Toelichting",
+        "Dealtype_Override",
         "Score",
         "Score_Toelichting",
         "Score_Componenten",

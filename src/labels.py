@@ -233,6 +233,7 @@ NONE = "None"
 OWNERSHIP_TYPES = {
 	"zelfstandig": "Independent",
 	"groepsdochter": "Group subsidiary",
+	"persoonlijke_holding": "Personal holding",
 	"pe_backed": "PE-backed",
 	"onbekend": "Ownership unknown",
 }
@@ -241,13 +242,23 @@ DEAL_PRIMARY = "Primary"
 DEAL_CARVE_OUT = "Carve-out"
 DEAL_SECONDARY = "Secondary"
 DEAL_UNKNOWN = "Unknown"
-DEAL_TYPES = {"zelfstandig": DEAL_PRIMARY, "groepsdochter": DEAL_CARVE_OUT, "pe_backed": DEAL_SECONDARY}
+DEAL_TYPES = {
+	"zelfstandig": DEAL_PRIMARY,
+	"persoonlijke_holding": DEAL_PRIMARY,
+	"groepsdochter": DEAL_CARVE_OUT,
+	"pe_backed": DEAL_SECONDARY,
+}
 DEAL_NOTE = {
 	DEAL_PRIMARY: "Owner-managed or independent: a primary buyout",
 	DEAL_CARVE_OUT: "Group subsidiary of {parent}: a carve-out (separation costs, transitional services, intercompany)",
 	DEAL_SECONDARY: "Already PE-backed{parent_text}: a secondary buyout",
 	DEAL_UNKNOWN: "Ownership not established from the annual report",
 }
+# A note of its own for an ownership type that shares its deal type with another
+DEAL_NOTE_PER_EIGENDOM = {"persoonlijke_holding": "Held via a personal holding of {parent}: a primary buyout"}
+DEAL_OVERRIDE = "{deal} (analyst override: {reason})"
+DEAL_OVERRIDE_SHORT = "{deal} (analyst override)"
+SUMMARY_DEAL_OVERRIDE = "Deal type: {note}"
 YES_NO_UNKNOWN = {"ja": "yes", "nee": "no", "onbekend": "unknown"}
 ADJUSTMENT_TYPES = {
 	"bestuurdersvergoeding": "Director remuneration",
@@ -963,6 +974,7 @@ COLUMN_LABELS = {
 	"Hist_Cash_Conversion_Pct": "Cash Conversion (Historical Average)",
 	"Hist_Marge_Schommeling_pp": "EBITDA Margin Swing (Historical, pp)",
 	"Dealtype_Toelichting": "Deal Type: Note",
+	"Dealtype_Override": "Deal Type: Analyst Override (Reason)",
 	"Aantal_Middel_Vlaggen": "Red Flags: Medium (Counted)",
 	"Eigendom": "Ownership",
 	"AI_Business_Model": "Business Model (AI)",

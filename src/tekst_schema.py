@@ -47,7 +47,7 @@ class RedFlag(BaseModel):
 
 
 class Eigendom(BaseModel):
-	type: Literal["zelfstandig", "groepsdochter", "pe_backed", "onbekend"]
+	type: Literal["zelfstandig", "persoonlijke_holding", "groepsdochter", "pe_backed", "onbekend"]
 	moederonderneming: str | None
 	ondernemingsnummer_moeder: str | None
 	consoliderend: Literal["ja", "nee", "onbekend"] = Field(description="Is the company included in group consolidated accounts?")

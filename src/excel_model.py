@@ -1616,6 +1616,9 @@ class Bouwer:
 		for kolom in (3, 8):
 			ws.cell(row=nr, column=kolom).alignment = Alignment(horizontal="right")
 		nr += 1
+		if rij.get("Dealtype_Override"):  # a person decided the deal type: always visible, with the reason
+			self._breed(ws, nr, 1, labels.SUMMARY_DEAL_OVERRIDE.format(note=rij["Dealtype_Toelichting"]), cursief=True, grootte=7)
+			nr += 1
 
 		# Live: does the active scenario (with overrides) still work?
 		k5 = get_column_letter(self.kol.laatste_jaar)

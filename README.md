@@ -128,6 +128,11 @@ overview and the company workbook to `output/demo/`. See [examples/demo](example
    calibrate the scorecard).
 5. Review the proposals: approve EBITDA adjustments in `assumpties/<number>_FY<year>_adjustments.json`
    (or with the switches in Excel) and mark an assumption snapshot as reviewed.
+6. Check the deal type. The AI classifies the owner (independent, personal holding, group subsidiary,
+   PE-backed) with a quote; a personal holding of the founders is a primary buyout, a group subsidiary
+   a carve-out. To decide otherwise, write `assumpties/<number>_FY<year>_dealtype.json`, for example
+   `{"deal_type": "Primary", "reden": "the parent is the founders' holding"}` (Primary, Carve-out or
+   Secondary). The override always wins and the output shows it with its reason.
 
 AI answers and assumptions are cached, so a second run costs no API calls.
 
@@ -181,6 +186,7 @@ src/nbb_csv.py          NBB CSV reader and validation (missing vs zero, schemas)
 src/ai_extraction.py    Gemini calls (text pass, assumptions, commentary)
 src/tekst_schema.py     structured AI output and the quote check (with citaten.py)
 src/normalisaties.py    EBITDA adjustment ledger
+src/dealtype.py         deal type and the analyst override
 src/assumpties.py       forecast drivers, snapshots and the screening case
 src/lbo_model.py        the LBO model in Python
 src/structurering.py    debt capacity and ability-to-pay

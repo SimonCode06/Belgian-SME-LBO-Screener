@@ -21,7 +21,7 @@ import pandas as pd
 from google import genai
 from google.genai import types
 
-from src import assumpties, citaten, config, demo, labels, normalisaties
+from src import assumpties, citaten, config, dealtype, demo, labels, normalisaties
 from src.ai_extraction import (
 	analyseer_tekst,
 	bouw_assumptie_prompt,
@@ -220,6 +220,16 @@ def haal_assumpties(client, pdf, bedrijf, cijfers, mislukt, vernieuw=False):
 	return _uit_snapshot(snapshot, driver_pack, mislukt)
 
 
+def lees_dealtype_override(cijfers, mislukt):
+	"""The analyst's deal type (assumpties/<number>_FY<year>_dealtype.json) or None. A broken file is a run error."""
+	try:
+		return dealtype.laad_override(dealtype.override_pad(cijfers["Ondernemingsnummer"], cijfers["Boekjaar"]))
+	except ValueError as fout:
+		print(f"   -> FOUT in de deal-type-override: {fout}")
+		mislukt.append(f"deal type {cijfers['Bedrijfsnaam']}")
+		return None
+
+
 def lees_cache(pad, schema=TekstAntwoord):
 	"""Een ontbrekend, kapot of ongeldig cachebestand (ook een oud formaat) telt als geen cache."""
 	try:
@@ -333,7 +343,7 @@ def schrijf_ijking(df, run_naam):
 			"Score": round(float(rij["Score"]), 1),
 			"Covenant buffer %": round(float(rij["Covenant_Buffer_Pct"]), 1),
 			"Covenant buffer: first breach": rij["Covenant_Buffer_Bindend"],
-			"Deal type": rij["Dealtype"],
+			"Deal type": labels.DEAL_OVERRIDE_SHORT.format(deal=rij["Dealtype"]) if rij["Dealtype_Override"] else rij["Dealtype"],
 			"Adjusted EBITDA": round(float(rij["Genormaliseerde_EBITDA"])) if pd.notna(rij["Genormaliseerde_EBITDA"]) else None,
 			"Debt capacity x": rij["Debt_Capacity_Multiple"],
 			"Binding": rij["Debt_Capacity_Bindend"],
@@ -462,6 +472,7 @@ def main(argv=None):
 				"LBO_Snapshot_Status": snapshot["status"] if snapshot else "-",
 				"AI_Business_Model": snapshot["business_model"] if snapshot else "",
 				"LBO_Adjustments": ledger,
+				"Dealtype_Override": lees_dealtype_override(cijfers, mislukt),
 			}
 		)
 

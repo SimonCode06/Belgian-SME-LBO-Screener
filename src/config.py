@@ -423,6 +423,10 @@ Instructions:
 - Explain the result from the data: cash flow stability, multi-year trend, covenants,
   leverage, use of the RCF and returns. The screening case (rule-based, with a standard
   stress) and the AI case may differ: name the gap when it matters.
+- The deal type is decided by Python (Dealtype, with Dealtype_Toelichting), and by the
+  analyst where it says "analyst override". Follow it in every field. Do not use a deal
+  type of your own: do not call a Primary deal a carve-out or a secondary, also when the
+  company has a parent company.
 - A qualitative concern the model does not measure is named as a point of attention.
 - Use only the figures provided. Do not calculate or estimate new ones. The value null
   means the figure is not available.
@@ -468,6 +472,7 @@ OORDEEL_VELDEN = [
 	"Red_Flags",
 	"Eigendom",
 	"Dealtype",
+	"Dealtype_Toelichting",
 	"Score",
 	"Score_Toelichting",
 	"Covenant_Buffer_Pct",
