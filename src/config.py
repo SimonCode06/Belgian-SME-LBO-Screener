@@ -300,7 +300,7 @@ RETRYABLE_CODES = {429, 500, 502, 503, 504}
 # Versies van de AI-input, onderdeel van elke cachesleutel. Verhoog PROMPT_VERSIE bij elke bewuste
 # wijziging van een prompt en SCHEMA_VERSIE bij elke wijziging van het antwoordschema
 # (assumpties.AssumptieAntwoord). Een pakketupdate (bv. pydantic) verandert de sleutel zo nooit.
-PROMPT_VERSIE = "2026-11-b"
+PROMPT_VERSIE = "2026-12-a"
 SCHEMA_VERSIE = 2
 
 SYSTEEM_PROMPT = """
@@ -338,9 +338,21 @@ Fields:
   (receivables from and transactions with related parties and directors), going_concern,
   juridisch (disputes, conflicts of interest), klantconcentratie, personeel, overig.
   ernst: hoog (could stop a deal), middel (to price or protect in the SPA), laag (note).
-- eigendom: who controls the company. type: zelfstandig, groepsdochter, pe_backed or
-  onbekend; the parent company and its enterprise number if stated; consoliderend:
-  whether the company is included in consolidated group accounts (ja, nee, onbekend).
+- eigendom: who controls the company. type:
+  - zelfstandig: no parent company; natural persons hold the shares directly.
+  - persoonlijke_holding: the parent company has no operating activity of its own and is
+    controlled by natural persons (founders, family or management). A buyout of such a
+    company is a primary deal, not a carve-out.
+  - groepsdochter: the parent company has operating activities of its own or belongs to
+    a wider group of companies (also a foreign group).
+  - pe_backed: a private equity fund or investment company controls the company, directly
+    or through a holding company.
+  - onbekend: the PDF does not show who controls the company, or does not show whether
+    the parent is a personal holding or an operating group. Do not guess.
+  For persoonlijke_holding the quote must come from the shareholder structure or the list
+  of participations. Also give the parent company and its enterprise number if stated;
+  consoliderend: whether the company is included in consolidated group accounts (ja, nee,
+  onbekend).
 - buitenbalans: operating leases, rental commitments, guarantees and other rights and
   commitments not on the balance sheet, with the amount if stated.
 - Mention only what is in the PDF. Do not invent anything.

@@ -150,6 +150,17 @@ def test_schema_accepts_the_new_type_and_still_every_old_one():
 	assert labels.OWNERSHIP_TYPES["persoonlijke_holding"] == "Personal holding"
 
 
+def test_every_ownership_type_is_defined_in_the_text_prompt():
+	"""Gemini sees the schema values and their definitions: a type without a definition is guessed from its name."""
+	soorten = Eigendom.model_fields["type"].annotation.__args__
+	assert "persoonlijke_holding" in soorten
+	for soort in soorten:
+		assert f"- {soort}:" in config.SYSTEEM_PROMPT, soort
+	tekst = " ".join(config.SYSTEEM_PROMPT.split())
+	assert "controlled by natural persons (founders, family or management)" in tekst
+	assert "the quote must come from the shareholder structure or the list of participations" in tekst
+
+
 def test_existing_text_caches_still_validate():
 	"""Adding a type must not invalidate a cached Gemini answer: every tekst_*.json in cache_json still validates."""
 	from main import lees_cache
