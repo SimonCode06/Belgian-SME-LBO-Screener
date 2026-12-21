@@ -142,6 +142,11 @@ LBO_DIVIDEND_PCT = 0.0
 
 # Kostenstructuur: deel van de volumegroei dat extra VTE vraagt. Onder 1 ontstaat operationele hefboom.
 LBO_VTE_ELASTICITEIT = 0.75
+# Behalve bij een bedrijf waar het personeel het product is (uitzendwerk, detachering): personeelskosten vanaf dit %
+# van de omzet (of de brutomarge bij een verkort schema). Daar groeit het personeel volledig mee met het volume.
+# Anders maakt de hefboom van een dunne marge een groeiverhaal (audit A6, bevinding G: Trixxo IX, 86%).
+LBO_PERSONEELSINTENSIEF_PCT = 75.0
+LBO_VTE_ELASTICITEIT_PERSONEELSINTENSIEF = 1.0
 
 # Mechanische scenario's: alleen voor de fallback (te weinig historiek of Gemini niet beschikbaar).
 # Base: de omzetgroei uit de drivers is de totale groei, volume is wat na de prijsgroei overblijft.

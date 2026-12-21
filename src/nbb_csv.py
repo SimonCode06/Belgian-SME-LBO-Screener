@@ -475,8 +475,11 @@ def _bereken_drivers(reeks, omzet_code):
 	da_ratios = [ratio for ratio in da_ratios if not math.isnan(ratio)]
 	da_pct = min(sum(da_ratios) / len(da_ratios), 1.0) if da_ratios else 0.0
 
-	capex_ratios = [capex / omzet for capex, omzet in zip(map(_capex, reeks), basis) if omzet > 0]
-	capex_ratios = [ratio for ratio in capex_ratios if not math.isnan(ratio)]
+	# Capex: the weighted ratio (total capex / total revenue of the years with a known capex). A plain average of
+	# the yearly ratios gives a fast grower too much capex: its early years, with little revenue, weigh as much
+	# as the last one (audit A6, finding F).
+	capex_jaren = [(capex, omzet) for capex, omzet in zip(map(_capex, reeks), basis) if omzet > 0 and not math.isnan(capex)]
+	capex_omzet = sum(omzet for _, omzet in capex_jaren)
 
 	inkoop_ratios = [_inkoop(jaar, omzet_code) / omzet for jaar, omzet in zip(reeks, basis) if omzet > 0]
 	overige_ratios = [_overige_kosten(jaar, omzet_code) / omzet for jaar, omzet in zip(reeks, basis) if omzet > 0]
@@ -495,7 +498,7 @@ def _bereken_drivers(reeks, omzet_code):
 		"Driver_Overige_Kosten_Pct": _doelratio(overige_ratios) * 100,
 		"Driver_DA_Pct_Vaste_Activa": da_pct * 100,
 		"Driver_Capex_Pct": (
-			sum(capex_ratios) / len(capex_ratios) * 100 if capex_ratios else NIET_BESCHIKBAAR
+			sum(capex for capex, _ in capex_jaren) / capex_omzet * 100 if capex_omzet > 0 else NIET_BESCHIKBAAR
 		),
 		"Driver_DSO": dagen["DSO"],
 		"Driver_DIO": dagen["DIO"],

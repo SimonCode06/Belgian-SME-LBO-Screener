@@ -176,6 +176,14 @@ def mechanische_assumpties(rij, bron):
 		else float("nan")
 	)
 
+	# No operating leverage where personnel is the product (config.LBO_PERSONEELSINTENSIEF_PCT)
+	personeel_pct = float(rij["Personeelskosten"]) / omzet_0 * 100 if omzet_0 > 0 else 0.0
+	elasticiteit = (
+		config.LBO_VTE_ELASTICITEIT_PERSONEELSINTENSIEF
+		if personeel_pct >= config.LBO_PERSONEELSINTENSIEF_PCT
+		else config.LBO_VTE_ELASTICITEIT
+	)
+
 	# Approved ledger items are lasting: they lower the target cost ratio as well as the start
 	ledger = float(rij.get("Ledger_EBITDA", 0.0) or 0.0)
 	ledger_pct = ledger / omzet_0 * 100 if omzet_0 > 0 else 0.0
@@ -187,7 +195,7 @@ def mechanische_assumpties(rij, bron):
 			"prijsgroei": [aannames["prijsgroei"] * 100] * JAREN,
 			"volumegroei": [volume * 100] * JAREN,
 			"loonindexering": [aannames["indexering"] * 100] * JAREN,
-			"vte_elasticiteit": [config.LBO_VTE_ELASTICITEIT] * JAREN,
+			"vte_elasticiteit": [elasticiteit] * JAREN,
 			"inkoop_pct": [
 				# On a gross margin basis there is no purchases line to shift
 				_glide(inkoop_start, rij["Driver_Inkoop_Pct"] + (aannames["inkoop_delta"] * 100 if inkoop_start else 0.0), jaar)
