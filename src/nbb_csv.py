@@ -462,6 +462,15 @@ def _bereken_drivers(reeks, omzet_code):
 	]
 	marges = [marge for marge in marges if not math.isnan(marge)]
 	marge = min(sum(marges) / len(marges), marges[-1]) if marges else NIET_BESCHIKBAAR
+	# The same margin on gross margin (code 9900, or the same calculation in a full schema): comparable for every
+	# schema and every business model, also for a reseller with a thin margin on revenue (audit A4)
+	marges_bm = [
+		(jaar.per_jaar(*EBITDA_CODES) + _normalisatie(jaar)) / brutomarge
+		for jaar, brutomarge in ((jaar, _brutomarge(jaar)) for jaar in reeks)
+		if brutomarge > 0
+	]
+	marges_bm = [m for m in marges_bm if not math.isnan(m)]
+	marge_bm = min(sum(marges_bm) / len(marges_bm), marges_bm[-1]) if marges_bm else NIET_BESCHIKBAAR
 	ebitda_cagr = _historische_cagr(reeks, [jaar.per_jaar(*EBITDA_CODES) + _normalisatie(jaar) for jaar in reeks])
 
 	# D&A op de openingswaarde van de vaste activa. Met één boekjaar: op de eindwaarde.
@@ -494,6 +503,7 @@ def _bereken_drivers(reeks, omzet_code):
 		"Driver_EBITDA_CAGR_Pct": ebitda_cagr * 100 if ebitda_cagr is not None else NIET_BESCHIKBAAR,
 		"Driver_EBITDA_Marge_Gemiddeld_Pct": sum(marges) / len(marges) * 100 if marges else NIET_BESCHIKBAAR,
 		"Driver_EBITDA_Marge_Pct": marge * 100,
+		"Driver_EBITDA_Marge_Brutomarge_Pct": marge_bm * 100,
 		"Driver_Inkoop_Pct": _doelratio(inkoop_ratios) * 100,
 		"Driver_Overige_Kosten_Pct": _doelratio(overige_ratios) * 100,
 		"Driver_DA_Pct_Vaste_Activa": da_pct * 100,

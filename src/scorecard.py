@@ -85,11 +85,18 @@ def componenten(rij):
 		labels.SCORE_REASON_TREND.format(ebitda=ebitda_cagr, revenue=omzet_cagr),
 	)
 
-	ebitda, marge = _getal(rij.get("Genormaliseerde_EBITDA")), _getal(rij.get("Driver_EBITDA_Marge_Pct"))
+	# The margin on gross margin for every company (audit A4); the margin on revenue is information
+	ebitda, marge = _getal(rij.get("Genormaliseerde_EBITDA")), _getal(rij.get("Driver_EBITDA_Marge_Brutomarge_Pct"))
+	op_omzet = _getal(rij.get("Driver_EBITDA_Marge_Pct"))
+	omzet_tekst = (
+		labels.SCORE_REVENUE_MARGIN.format(margin=op_omzet)
+		if rij.get("Omzet_Basis") == labels.BASIS_REVENUE and not math.isnan(op_omzet)
+		else labels.SCORE_REVENUE_NOT_PUBLISHED
+	)
 	voeg(
 		"scale",
 		(lineair(ebitda, *config.SCORE_EBITDA_EUR) + lineair(marge, *config.SCORE_EBITDA_MARGE_PCT)) / 2,
-		labels.SCORE_REASON_SCALE.format(ebitda=0.0 if math.isnan(ebitda) else ebitda / 1e6, margin=marge),
+		labels.SCORE_REASON_SCALE.format(ebitda=0.0 if math.isnan(ebitda) else ebitda / 1e6, margin=marge, revenue=omzet_tekst),
 	)
 
 	hoog, middel = int(rij.get("Aantal_Hoge_Vlaggen", 0)), int(rij.get("Aantal_Middel_Vlaggen", 0))

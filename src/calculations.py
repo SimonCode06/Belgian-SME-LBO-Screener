@@ -473,6 +473,7 @@ def bouw_dataframe(resultaten):
         "Driver_EBITDA_CAGR_Pct",
         "Driver_EBITDA_Marge_Gemiddeld_Pct",
         "Driver_EBITDA_Marge_Pct",
+        "Driver_EBITDA_Marge_Brutomarge_Pct",
         "Driver_Inkoop_Pct",
         "Driver_Overige_Kosten_Pct",
         "Driver_DA_Pct_Vaste_Activa",

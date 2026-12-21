@@ -303,7 +303,9 @@ SCORE_REASON_HEADROOM = "{pct:+.1f}%: max {multiple:.2f}x at the target IRR vs {
 SCORE_REASON_HEADROOM_CAP = "above the search range"
 SCORE_REASON_CASHFLOW = "cash conversion {conversion:.0f}%, EBITDA margin swing {swing:.1f} pp"
 SCORE_REASON_TREND = "EBITDA CAGR {ebitda:+.1f}%, revenue CAGR {revenue:+.1f}%"
-SCORE_REASON_SCALE = "Adjusted EBITDA EUR {ebitda:.1f}m, EBITDA margin {margin:.1f}%"
+SCORE_REASON_SCALE = "Adjusted EBITDA EUR {ebitda:.1f}m, EBITDA margin {margin:.1f}% of gross margin ({revenue})"
+SCORE_REVENUE_MARGIN = "{margin:.1f}% of revenue"
+SCORE_REVENUE_NOT_PUBLISHED = "revenue not published"
 SCORE_REASON_GOVERNANCE = "{high} high and {medium} medium red flags"
 SCORE_REASON_DATA = "complete, {verified} of {total} quotes verified"
 SCORE_REASON_DATA_NO_QUOTES = "complete, no AI text to verify"
@@ -366,7 +368,7 @@ TITLE_RANKING = "LBO SCREENING RANKING"
 RANKING_NOTE = "Ranked by assessment, then by screening score (filing and screening case). IRR AI Base is information only. Filter and sort with the arrows."
 RANKING_HEADERS = {
 	"rank": "#", "company": "Company", "status": "Assessment", "score": "Score", "buffer": "Covenant Buffer", "deal": "Deal Type",
-	"ebitda": "Adj. EBITDA", "margin": "EBITDA Margin", "entry": "Entry Multiple", "dc": "Debt Capacity",
+	"ebitda": "Adj. EBITDA", "margin": "EBITDA % Gross Margin", "entry": "Entry Multiple", "dc": "Debt Capacity",
 	"atp": "Max Entry @ Target IRR", "headroom": "Price Headroom", "irr_screening": "IRR Screening Base",
 	"irr_ai": "IRR AI Base", "flag": "Most Severe Flag",
 }
@@ -897,6 +899,7 @@ COLUMN_LABELS = {
 	"Driver_EBITDA_CAGR_Pct": "Historical EBITDA CAGR",
 	"Driver_EBITDA_Marge_Gemiddeld_Pct": "Average EBITDA Margin",
 	"Driver_EBITDA_Marge_Pct": "Reference EBITDA Margin",
+	"Driver_EBITDA_Marge_Brutomarge_Pct": "Reference EBITDA Margin on Gross Margin (Scored)",
 	"Driver_Inkoop_Pct": "Mechanical Cost of Goods & Services Ratio",
 	"Driver_Overige_Kosten_Pct": "Mechanical Other Operating Expenses Ratio",
 	"Driver_DA_Pct_Vaste_Activa": "D&A % of Opening Fixed Assets",

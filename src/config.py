@@ -64,7 +64,7 @@ SCORE_GEWICHTEN = {
 	"data": 0.10,
 }
 SCORE_EBITDA_EUR = (1_000_000.0, 10_000_000.0)  # Adjusted EBITDA: 0 punten, 100 punten
-SCORE_EBITDA_MARGE_PCT = (5.0, 25.0)            # EBITDA-marge (op omzet of brutomarge): 0, 100
+SCORE_EBITDA_MARGE_PCT = (10.0, 40.0)           # EBITDA-marge op de brutomarge, voor elk schema (audit A4): 0, 100
 SCORE_DEBT_CAPACITY = (0.5, 3.0)        # x EBITDA (Screening Stress): 0 punten, 100 punten
 SCORE_HEADROOM_PCT = (-30.0, 20.0)      # Max EV (doel-IRR) tegenover de indicatieve EV
 SCORE_CASH_CONVERSIE_PCT = (50.0, 90.0) # (EBITDA - capex) / EBITDA, gemiddeld over de historiek
@@ -466,6 +466,7 @@ OORDEEL_VELDEN = [
 	"Marge_Verandering_pp",
 	"Driver_Omzetgroei_Pct",
 	"Driver_EBITDA_Marge_Pct",
+	"Driver_EBITDA_Marge_Brutomarge_Pct",
 	"Instap_Multiple",
 	"Indicatieve_EV",
 	"Indicatieve_Equity_Value",
