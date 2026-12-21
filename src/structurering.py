@@ -39,16 +39,20 @@ def haalt_covenants(model):
 
 
 def eerste_breuk(model, minimum_cash):
-	"""The first test that fails, as 'DSCR Y2', 'Interest Coverage Y1', 'Leverage Y3', 'Minimum Cash Y2' or 'RCF at Exit'."""
+	"""The first test that fails, as 'DSCR Y2', 'Interest Coverage Y1', 'Leverage Y3', 'Minimum Cash Y2' or 'RCF at Exit'.
+
+	Only the covenants the lender of this financing tests (model['Covenant_Drempels']; None = not tested).
+	"""
+	drempels = model["Covenant_Drempels"]
 	for jaar in model["Jaren"][1:]:
 		nr = jaar["Jaar"]
 		if jaar["EBITDA"] <= 0:
 			return labels.BINDING_EBITDA.format(year=nr)
-		if jaar["DSCR"] < config.LBO_COVENANT_MIN_DSCR:
+		if drempels["dscr"] is not None and jaar["DSCR"] < drempels["dscr"]:
 			return labels.BINDING_DSCR.format(year=nr)
-		if jaar["Rentedekking"] < config.LBO_COVENANT_MIN_RENTEDEKKING:
+		if drempels["icr"] is not None and jaar["Rentedekking"] < drempels["icr"]:
 			return labels.BINDING_ICR.format(year=nr)
-		if jaar["Leverage"] > config.LBO_COVENANT_MAX_LEVERAGE:
+		if drempels["leverage"] is not None and jaar["Leverage"] > drempels["leverage"]:
 			return labels.BINDING_LEVERAGE.format(year=nr)
 		if jaar["Cash"] < minimum_cash - 1.0:
 			return labels.BINDING_CASH.format(year=nr)

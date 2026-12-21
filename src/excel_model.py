@@ -27,7 +27,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 from . import assumpties, config, labels, normalisaties, sensitiviteit
 from . import excel_stijl as stijl
-from .lbo_model import net_debt_formule
+from .lbo_model import covenant_drempels, net_debt_formule
 
 HOOFD = 4  # rows above the data: title, checks, LBO year, fiscal year
 GROOTTE_KLEIN = 8
@@ -523,11 +523,13 @@ def _rijen_lbo():
 		Sectie(labels.SECTION_COVENANTS),
 		Rij("c_cfads", jaar=lambda c: _cfads_formule(c)),
 		Rij("c_icr", fmt=stijl.FMT_RATIO, jaar=lambda c: _icr_formule(c)),
+		# A blank minimum is not tested (unitranche: leverage covenant only): the room stays empty, so the status
+		# ignores it. Typing a value in the input switches the test on, live
 		Rij("c_icr_min", fmt=stijl.FMT_MULT, hulp=True, jaar=lambda c: "=Min_ICR"),
-		Rij("c_icr_room", fmt=stijl.FMT_RATIO, jaar=lambda c: f'=IF({c.h("c_icr")}="","",{c.h("c_icr")}-{c.h("c_icr_min")})'),
+		Rij("c_icr_room", fmt=stijl.FMT_RATIO, jaar=lambda c: f'=IF(OR({c.h("c_icr")}="",ISBLANK(Min_ICR)),"",{c.h("c_icr")}-{c.h("c_icr_min")})'),
 		Rij("c_dscr", fmt=stijl.FMT_RATIO, jaar=lambda c: _dscr_formule(c)),
 		Rij("c_dscr_min", fmt=stijl.FMT_MULT, hulp=True, jaar=lambda c: "=Min_DSCR"),
-		Rij("c_dscr_room", fmt=stijl.FMT_RATIO, jaar=lambda c: f'=IF({c.h("c_dscr")}="","",{c.h("c_dscr")}-{c.h("c_dscr_min")})'),
+		Rij("c_dscr_room", fmt=stijl.FMT_RATIO, jaar=lambda c: f'=IF(OR({c.h("c_dscr")}="",ISBLANK(Min_DSCR)),"",{c.h("c_dscr")}-{c.h("c_dscr_min")})'),
 		Rij(
 			"nd_bank",
 			closing=lambda c: _net_debt_formule(c, "Bank"),
@@ -618,6 +620,7 @@ def _invoer(rij):
 	"""The transaction inputs: (group, name, value, format). All are blue, all live."""
 	bank = config.NET_DEBT_DEFINITIES["bank_covenant"]
 	waardering = config.NET_DEBT_DEFINITIES["waardering"]
+	drempels = covenant_drempels(float(rij["Genormaliseerde_EBITDA"]))  # None: this lender does not test it
 	return [
 		("valuation", "Entry_Multiple", float(rij["Instap_Multiple"]), stijl.FMT_MULT),
 		("valuation", "Exit_Multiple", float(rij["Instap_Multiple"]), stijl.FMT_MULT),
@@ -645,9 +648,9 @@ def _invoer(rij):
 		("tax", "Interest_Cap_Pct", config.LBO_RENTEAFTREK_EBITDA_PCT, stijl.FMT_PCT),
 		("tax", "Goodwill_Life", config.LBO_GOODWILL_LOOPTIJD_JAAR, stijl.FMT_GETAL),
 		("tax", "Capex_Life", config.LBO_CAPEX_LEVENSDUUR_JAAR, stijl.FMT_GETAL),
-		("covenants", "Min_DSCR", config.LBO_COVENANT_MIN_DSCR, stijl.FMT_MULT),
-		("covenants", "Min_ICR", config.LBO_COVENANT_MIN_RENTEDEKKING, stijl.FMT_MULT),
-		("covenants", "Max_Leverage", config.LBO_COVENANT_MAX_LEVERAGE, stijl.FMT_MULT),
+		("covenants", "Min_DSCR", drempels["dscr"], stijl.FMT_MULT),
+		("covenants", "Min_ICR", drempels["icr"], stijl.FMT_MULT),
+		("covenants", "Max_Leverage", drempels["leverage"], stijl.FMT_MULT),
 		("covenants", "Target_Leverage", config.LBO_TARGET_END_LEVERAGE, stijl.FMT_MULT),
 		("working", "Min_Cash_Months", config.MIN_CASH_MAANDEN_OPEX, stijl.FMT_GETAL),
 		("working", "Min_Cash_Pct_Purchases", config.MIN_CASH_PCT_INKOOP, stijl.FMT_PCT),

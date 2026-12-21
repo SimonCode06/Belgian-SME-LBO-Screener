@@ -130,7 +130,7 @@ def test_senior_follows_the_market_for_the_deal_size(ebitda, aflossing, rente):
 
 
 def test_unitranche_amortises_one_percent_and_repays_at_exit(cijfers, monkeypatch):
-	monkeypatch.setattr(config, "LBO_SENIOR_MARKT", [(float("inf"), "Unitranche", 0.01, 0.08)])
+	monkeypatch.setattr(config, "LBO_SENIOR_MARKT", [(float("inf"), "Unitranche", 0.01, 0.08, config.COVENANTS_ALLEEN_LEVERAGE)])
 	monkeypatch.setattr(config, "LBO_CASH_SWEEP_PCT", 0.0)
 	rij = bouw_dataframe([cijfers]).iloc[0]
 	assert rij["Senior_Type"] == "Unitranche" and rij["Senior_Rente_Pct"] == pytest.approx(8.0)
@@ -145,6 +145,6 @@ def test_unitranche_amortises_one_percent_and_repays_at_exit(cijfers, monkeypatc
 
 def test_bullet_debt_gives_more_capacity_than_amortising_debt(cijfers, monkeypatch):
 	bank = bouw_dataframe([cijfers]).iloc[0]["Debt_Capacity_Multiple"]
-	monkeypatch.setattr(config, "LBO_SENIOR_MARKT", [(float("inf"), "Unitranche", 0.01, 0.08)])
+	monkeypatch.setattr(config, "LBO_SENIOR_MARKT", [(float("inf"), "Unitranche", 0.01, 0.08, config.COVENANTS_ALLEEN_LEVERAGE)])
 	unitranche = bouw_dataframe([cijfers]).iloc[0]["Debt_Capacity_Multiple"]
 	assert unitranche > bank

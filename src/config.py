@@ -102,11 +102,15 @@ LBO_SENIOR_LOOPTIJD_JAAR = 7     # Looptijd van de senior: afschrijving van de f
 # - kleine KMO-deals: Belgische bankfinanciering, lineair afgelost over 7 jaar
 # - mid-market: Term Loan A (50%, lineair over 6 jaar) + Term Loan B (50%, 1% per jaar, rest bij exit)
 # - groter: unitranche van een direct lender, 1% aflossing per jaar, rest bij exit, met een hogere rente
-# (EBITDA tot, naam, jaarlijkse verplichte aflossing als deel van het startbedrag, rente)
+# Covenantsets: een bank test DSCR, rentedekking en leverage. Een direct lender test bij een unitranche in de
+# praktijk alleen de leverage (audit B4, A6 optie B); DSCR en rentedekking zijn dan informatie.
+COVENANTS_BANK = ("dscr", "icr", "leverage")
+COVENANTS_ALLEEN_LEVERAGE = ("leverage",)
+# (EBITDA tot, naam, jaarlijkse verplichte aflossing als deel van het startbedrag, rente, covenantset)
 LBO_SENIOR_MARKT = [
-	(3_000_000, "Bank Senior (Amortising, 7 Years)", 1 / 7, 0.065),
-	(7_500_000, "TLA (50%, 6 Years) + TLB (50%, Bullet)", 0.5 / 6 + 0.5 * 0.01, 0.070),
-	(float("inf"), "Unitranche (1% p.a., Bullet)", 0.01, 0.080),
+	(3_000_000, "Bank Senior (Amortising, 7 Years)", 1 / 7, 0.065, COVENANTS_BANK),
+	(7_500_000, "TLA (50%, 6 Years) + TLB (50%, Bullet)", 0.5 / 6 + 0.5 * 0.01, 0.070, COVENANTS_BANK),
+	(float("inf"), "Unitranche (1% p.a., Bullet, Leverage Covenant Only)", 0.01, 0.080, COVENANTS_ALLEEN_LEVERAGE),
 ]
 LBO_CASH_SWEEP_PCT = 0.50        # Deel van de excess cash flow van het jaar dat extra aflost op de senior lening
 LBO_VENDOR_LOAN_PCT_EV = 0.10    # Vendor loan als deel van de EV, in één keer terugbetaald bij exit

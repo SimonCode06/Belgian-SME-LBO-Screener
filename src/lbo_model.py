@@ -87,13 +87,27 @@ class Structuur:
 	senior_rente: float = None      # None = marktband
 
 
+def _marktband(ebitda):
+	for band in config.LBO_SENIOR_MARKT:
+		if ebitda < band[0]:
+			return band
+	return config.LBO_SENIOR_MARKT[-1]
+
+
 def senior_markt(ebitda):
 	"""(naam, jaarlijkse aflossing, rente) van de senior financiering voor deze dealgrootte."""
-	for tot, naam, aflossing, rente in config.LBO_SENIOR_MARKT:
-		if ebitda < tot:
-			return naam, aflossing, rente
-	_, naam, aflossing, rente = config.LBO_SENIOR_MARKT[-1]
+	_, naam, aflossing, rente, _ = _marktband(ebitda)
 	return naam, aflossing, rente
+
+
+def covenant_drempels(ebitda):
+	"""{dscr, icr, leverage}: de drempels die de lender van deze financiering test; None = niet getest."""
+	getest = _marktband(ebitda)[4]
+	return {
+		"dscr": config.LBO_COVENANT_MIN_DSCR if "dscr" in getest else None,
+		"icr": config.LBO_COVENANT_MIN_RENTEDEKKING if "icr" in getest else None,
+		"leverage": config.LBO_COVENANT_MAX_LEVERAGE if "leverage" in getest else None,
+	}
 
 
 def standaard_structuur(ebitda):
@@ -271,15 +285,15 @@ def _convenantratios(ebitda, ebitda_jaar, capex, delta_twc, delta_overig, ronde,
 	}
 
 
-def _toets_convenanten(jaren):
-	"""Geeft per geschonden convenant de periode en de waarde."""
+def _toets_convenanten(jaren, drempels):
+	"""Geeft per geschonden convenant de periode en de waarde. Een drempel None wordt niet getest."""
 	breuken = []
 	for jaar in jaren[1:]:
-		if jaar["DSCR"] < config.LBO_COVENANT_MIN_DSCR:
+		if drempels["dscr"] is not None and jaar["DSCR"] < drempels["dscr"]:
 			breuken.append(labels.BREACH_DSCR.format(year=jaar["Jaar"], value=jaar["DSCR"]))
-		if jaar["Rentedekking"] < config.LBO_COVENANT_MIN_RENTEDEKKING:
+		if drempels["icr"] is not None and jaar["Rentedekking"] < drempels["icr"]:
 			breuken.append(labels.BREACH_INTEREST.format(year=jaar["Jaar"], value=jaar["Rentedekking"]))
-		if jaar["Leverage"] > config.LBO_COVENANT_MAX_LEVERAGE:
+		if drempels["leverage"] is not None and jaar["Leverage"] > drempels["leverage"]:
 			breuken.append(labels.BREACH_LEVERAGE.format(year=jaar["Jaar"], value=jaar["Leverage"]))
 		elif jaar["EBITDA"] <= 0:
 			breuken.append(labels.BREACH_EBITDA.format(year=jaar["Jaar"]))
@@ -700,7 +714,8 @@ def bereken_lbo(rij, scenario="base", structuur=None):
 		moic = 0.0
 		irr_pct = -100.0
 
-	breuken = _toets_convenanten(jaren)
+	drempels = covenant_drempels(ebitda_0)
+	breuken = _toets_convenanten(jaren, drempels)
 	integriteit = _integriteitstesten(jaren, bronnen, bestedingen, minimum_cash)
 	balans_ok = not any(test["Uitkomst"] == labels.CHECK_ERROR for test in integriteit)
 
@@ -732,6 +747,7 @@ def bereken_lbo(rij, scenario="base", structuur=None):
 		"LBO_RCF_Piek": max(jaar["RCF"] for jaar in forecast),
 		"LBO_RCF_Eind": rcf,
 		"LBO_Convenanten": labels.COVENANTS_OK if not breuken else labels.covenants_breached(breuken),
+		"Covenant_Drempels": drempels,
 		"LBO_Balanscheck": labels.CHECK_OK if balans_ok else labels.CHECK_ERROR,
 		"LBO_Exit_EV_Jaar5": exit_ev,
 		"LBO_Exit_Equity_Jaar5": exit_equity,

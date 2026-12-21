@@ -402,7 +402,7 @@ def test_live_covenant_cell_agrees_with_the_debt_capacity(excel, tmp_path, rij, 
 
 
 def test_unitranche_structure_reconciles(excel, tmp_path, rij, filings, monkeypatch):
-	monkeypatch.setattr(config, "LBO_SENIOR_MARKT", [(float("inf"), "Unitranche", 0.01, 0.08)])
+	monkeypatch.setattr(config, "LBO_SENIOR_MARKT", [(float("inf"), "Unitranche", 0.01, 0.08, config.COVENANTS_ALLEEN_LEVERAGE)])
 	pack, cijfers = rij
 	df_rij, pad, kaart = bouw(tmp_path, cijfers, pack, filings)
 	open_wb = Open(excel, pad, kaart)
