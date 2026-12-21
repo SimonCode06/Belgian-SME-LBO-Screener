@@ -1,6 +1,6 @@
 # Belgian SME LBO Screener 
 
-[![tests](https://github.com/SimonCode06/LBO_Project/actions/workflows/tests.yml/badge.svg)](https://github.com/SimonCode06/LBO_Project/actions/workflows/tests.yml)
+[![tests](https://github.com/SimonCode06/Belgian-SME-LBO-Screener/actions/workflows/tests.yml/badge.svg)](https://github.com/SimonCode06/Belgian-SME-LBO-Screener/actions/workflows/tests.yml)
 
 **Screens private Belgian SMEs for leveraged buyout potential, straight from their filed annual accounts.**
 Input: the annual accounts as filed with the National Bank of Belgium (NBB). Output: a ranked
@@ -44,25 +44,47 @@ flowchart LR
 3. **Build the model (Python).** Adjusted EBITDA with an adjustment ledger the analyst approves line
    by line, a cash-free/debt-free equity bridge with minimum cash and an NWC peg, and a five-year
    3-statement LBO model: senior debt sized by deal size (bank loan, TLA/TLB or unitranche), RCF,
-   PIK vendor loan, cash sweep, Belgian tax rules and bank covenants (senior net leverage, interest
-   cover, DSCR).
+   PIK vendor loan, cash sweep, Belgian tax rules and the covenants that belong to that type of
+   financing (see [Financing and covenants](#financing-and-covenants-by-deal-size)).
 4. **Judge (deterministic).** The verdict comes from the filing and a rule-based *screening case*
    with a fixed stress (EBITDA -20% in years 1-2, -15% in year 3, -10% in years 4-5), never from
-   the AI forecast:
-   - **Debt capacity:** the highest senior multiple at which the stress case meets every covenant in
-     every year, keeps minimum cash and repays the RCF (found by bisection).
+   the AI forecast. Its drivers come from the filed history: capex is total
+   capex over total revenue of all years, and a company whose personnel costs are at least 75% of
+   revenue (or of gross margin, if no revenue is published) gets no operating leverage.
+   - **Debt capacity:** the highest senior multiple at which the stress case meets every covenant its
+     lender tests in every year, keeps minimum cash and repays the RCF (found by bisection).
    - **Ability-to-pay:** the highest entry multiple at which the sponsor still earns a 20% IRR.
    - **Scorecard (0-100)** on debt capacity, price headroom, cash flow quality, trend, scale and
-     margin, governance and data quality, each with a reason.
+     margin, governance and data quality, each with a reason. The margin is EBITDA as a % of gross
+     margin (10% scores 0, 40% scores 100), the same measure for every company: a reseller with a
+     thin margin on revenue and an abridged filing without published revenue become comparable. The
+     margin on revenue is shown next to it as information.
    - **Covenant buffer:** at the market financing for the company's size, the largest lasting EBITDA
-     decline (the same % in years 1-5) at which every covenant still holds, with the first test that
-     breaks. A credit measure: the price only counts in the score (price headroom).
+     decline (the same % in years 1-5) at which every covenant tested still holds, with the first test
+     that breaks. A credit measure: the price only counts in the score (price headroom).
    - **Verdict:** STRONG / POSSIBLE / WEAK candidate, NO-GO (with the reason), REVIEW or
      INSUFFICIENT DATA. STRONG means: score of at least 70, a covenant buffer of at least 25%, no high
      red flag and a primary deal.
 5. **Write Excel.** A ranking of all companies and one live workbook per company. Every forecast cell
    is a formula; an analyst can override any assumption and the whole model, the covenants and the
    value creation bridge follow.
+
+### Financing and covenants by deal size
+
+The adjusted EBITDA decides the type of senior financing, and the type decides which covenants are
+tested:
+
+| Adjusted EBITDA | Senior financing | Interest | Covenants tested |
+|---|---|---|---|
+| Below EUR 3m | Bank loan, amortising over 7 years | 6.5% | DSCR, interest cover, leverage |
+| EUR 3m to 7.5m | TLA (50%, 6 years) + TLB (50%, bullet) | 7.0% | DSCR, interest cover, leverage |
+| EUR 7.5m and above | Unitranche (1% a year, bullet) | 8.0% | Leverage only |
+
+Thresholds: DSCR of at least 1.20x, interest cover of at least 3.0x, senior net debt / EBITDA of at
+most 4.0x. A direct lender mainly tests a unitranche on leverage, so DSCR and interest cover are then
+calculated and shown as information only. The model, the debt capacity and the covenant buffer all
+follow this table; minimum cash and a repaid RCF at exit stay conditions for every type. In the
+workbook an untested covenant is a blank input cell: type a minimum and the test switches on, live.
 
 ## The company workbook
 
@@ -93,8 +115,8 @@ The overview workbook opens on a ranking of all companies:
 1. **AI reads, Python calculates.** A language model never produces a number in the model. It
    proposes; Python and Excel formulas compute.
 2. **The verdict is deterministic.** Same filing, same code, same verdict. AI assumptions are stored
-   as snapshots, and the verdict uses the rule-based screening case, so a new AI run can never change
-   a label. The AI forecast is shown next to it as the *analyst case*.
+   as snapshots, and the verdict uses the rule-based screening case, so a new AI forecast can never
+   change a label. The AI forecast is shown next to it as the *analyst case*.
 3. **Every figure is traceable.** Each AI item carries a page and a quote that is checked against the
    PDF; each run writes a manifest with the git commit, package versions and file hashes.
 4. **Excel equals Python.** The workbook is rebuilt cell by cell from the same logic, and a test
@@ -105,8 +127,8 @@ The overview workbook opens on a ranking of all companies:
 Requires Python 3.10 or later.
 
 ```
-git clone https://github.com/SimonCode06/LBO_Project.git
-cd LBO_Project
+git clone https://github.com/SimonCode06/Belgian-SME-LBO-Screener.git
+cd Belgian-SME-LBO-Screener
 pip install -r requirements.txt
 python main.py --demo
 ```
@@ -142,18 +164,20 @@ AI answers and assumptions are cached, so a second run costs no API calls.
 pytest
 ```
 
-About 250 tests: the data layer (missing versus zero, full, abridged and micro schemas, broken fiscal
+About 310 tests: the data layer (missing versus zero, full, abridged and micro schemas, broken fiscal
 years), a regression baseline of the key outputs, every step of the verdict, the scorecard and its
-calibration, debt capacity and ability-to-pay, quote checks, the workbook format, and a full
-recalculation of the workbook (Excel through COM on Windows, LibreOffice headless in GitHub Actions)
-compared with Python in every scenario. CI runs on every push.
+calibration, covenants per type of financing, the deal type override, debt capacity and
+ability-to-pay, quote checks, the workbook format, and a full recalculation of the workbook (Excel
+through COM on Windows, LibreOffice headless in GitHub Actions) compared with Python in every
+scenario. CI runs on every push.
 
 ## Limitations
 
 - **Annual figures only.** No monthly data, seasonality or order book; the forecast starts from the
   last filed year.
-- **Multiples are assumptions.** Entry multiples come from a size table in `config.py`, without a
-  sector correction; real prices depend on the sector and the process.
+- **Multiples and financing terms are assumptions.** Entry multiples, interest rates and covenant
+  levels are set in `config.py`, without a sector correction; real terms depend on the sector, the
+  lender and the process.
 - **Screening, not due diligence.** Tax, legal and quality-of-earnings points become questions, not
   conclusions. The scorecard is calibrated on a small set of companies against one analyst's ranking.
 - **Manual input.** Filings are downloaded by hand; bulk access to NBB data is a paid service. Only
