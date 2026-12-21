@@ -337,8 +337,9 @@ def bouw_dataframe(resultaten):
         "Indicatieve_MoIC",
         "Indicatieve_IRR_Pct",
     ]
-    for veld in lbo_velden:
-        df[veld] = [m[veld] for m in lbo_modellen]
+    # In één keer toevoegen: kolom per kolom versnippert het DataFrame (PerformanceWarning van pandas)
+    lbo_kolommen = pd.DataFrame({veld: [m[veld] for m in lbo_modellen] for veld in lbo_velden}, index=df.index)
+    df = pd.concat([df, lbo_kolommen], axis=1)
     # Een fout in één scenario is een fout in het model, ook al is de base toevallig schoon
     df["LBO_Balanscheck"] = [
         next((m["LBO_Balanscheck"] for m in modellen.values() if m["LBO_Balanscheck"] != labels.CHECK_OK), labels.CHECK_OK)
